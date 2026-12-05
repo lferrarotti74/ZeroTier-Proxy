@@ -95,7 +95,7 @@ jobs:
     steps:
       - name: Check Alpine Linux updates
         id: check-image
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.force_build == 'false' || inputs.update_digest == 'true'))
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (!inputs.force_build || inputs.update_digest))
         run: |
           echo "🔍 Checking Alpine Linux for updates..."
           
@@ -157,7 +157,7 @@ jobs:
       
       - name: Set default for non-scheduled runs
         id: default
-        if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.force_build == 'true')
+        if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.force_build)
         run: |
           echo "should_build=true" >> $GITHUB_OUTPUT
           echo "update_reason=Non-scheduled trigger" >> $GITHUB_OUTPUT
@@ -658,7 +658,7 @@ jobs:
       actions: write   # Add this for variable updates
     if: >
       (github.event_name == 'schedule' || 
-       (github.event_name == 'workflow_dispatch' && inputs.update_digest == 'true')) &&
+       (github.event_name == 'workflow_dispatch' && inputs.update_digest)) &&
       needs.merge.result == 'success'
     steps:
       - name: Update stored base image digests
