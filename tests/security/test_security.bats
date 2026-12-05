@@ -170,17 +170,17 @@ teardown() {
     sleep 5
     
     # Check for world-writable files in /usr/local/bin
-    run docker exec "$container_name" find /usr/local/bin -type f -perm -002 2>/dev/null
+    run docker exec -u root "$container_name" find /usr/local/bin -type f -perm -002 2>/dev/null
     [ "$status" -eq 0 ]
     [[ -z "$output" ]]
     
     # Check for world-writable files in /etc
-    run docker exec "$container_name" find /etc -type f -perm -002 2>/dev/null
+    run docker exec -u root "$container_name" find /etc -type f -perm -002 2>/dev/null
     [ "$status" -eq 0 ]
     [[ -z "$output" ]]
     
     # Check for world-writable files in /var/lib/zerotier-one
-    run docker exec "$container_name" find /var/lib/zerotier-one -type f -perm -002 2>/dev/null
+    run docker exec -u root "$container_name" find /var/lib/zerotier-one -type f -perm -002 2>/dev/null
     [ "$status" -eq 0 ]
     [[ -z "$output" ]]
     
@@ -430,7 +430,7 @@ teardown() {
     sleep 5
     
     # Check common configuration files for hardcoded secrets
-    run docker exec "$container_name" find /etc /var/lib/zerotier-one -type f -name "*.conf" -o -name "*.cfg" -o -name "*.json" 2>/dev/null
+    run docker exec -u root "$container_name" find /etc /var/lib/zerotier-one -type f -name "*.conf" -o -name "*.cfg" -o -name "*.json" 2>/dev/null
     [ "$status" -eq 0 ]
     
     # If configuration files exist, check them for sensitive patterns
@@ -438,7 +438,7 @@ teardown() {
         local config_files="$output"
         for file in $config_files; do
             local content
-            content=$(docker exec "$container_name" cat "$file" 2>/dev/null || echo "")
+            content=$(docker exec -u root "$container_name" cat "$file" 2>/dev/null || echo "")
             
             # Should not contain obvious secrets
             [[ ! "$content" =~ "password.*:" ]]
